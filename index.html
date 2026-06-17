@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TravelMate AI Planner</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+</head>
+<body class="bg-[#f8fafc] text-slate-800 min-h-screen font-sans selection:bg-blue-500 selection:text-white">
+
+    <nav class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white shadow-xl px-6 py-4.5 border-b border-indigo-900/40 sticky top-0 z-50 backdrop-blur-md">
+        <div class="max-w-6xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <span class="text-2xl">🌍</span>
+                <h1 class="text-xl font-black tracking-wider bg-gradient-to-r from-white via-indigo-200 to-blue-400 bg-clip-text text-transparent">TRAVELMATE AI</h1>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="text-xs font-semibold uppercase tracking-widest text-indigo-200 bg-indigo-900/60 px-3 py-1.5 rounded-full border border-indigo-700/30">Gemini & ArangoDB Engine</span>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-w-6xl mx-auto p-4 md:p-6 grid grid-cols-1 lg:grid-cols-3 gap-8">
+        
+        <div class="lg:col-span-1 space-y-6">
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200/60 overflow-hidden transition-all duration-300 hover:shadow-md">
+                <div class="h-2 bg-gradient-to-r from-blue-500 to-indigo-600"></div>
+                <div class="p-6">
+                    <h2 class="text-base font-bold text-slate-900 tracking-wide mb-4 flex items-center gap-2">
+                        <span class="w-1.5 h-4 bg-blue-600 rounded-full"></span> Find Attractions
+                    </h2>
+                    <form id="searchForm" class="space-y-4">
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Destination</label>
+                            <input type="text" id="destination" placeholder="e.g. Paris, Tokyo, Pune" required
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white focus:outline-none transition-all duration-200 placeholder-slate-400 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Interests / Focus</label>
+                            <textarea id="description" rows="3" placeholder="e.g. Historic monuments, local food street spots, parks"
+                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 focus:bg-white focus:outline-none transition-all duration-200 placeholder-slate-400 text-sm resize-none"></textarea>
+                        </div>
+                        <button type="submit" id="searchBtn"
+                            class="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer text-sm tracking-wide">
+                            Discover Top Places
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div id="plannerPanel" class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 hidden transition-all duration-300">
+                <h2 class="text-base font-bold text-slate-900 tracking-wide mb-4 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-emerald-500 rounded-full"></span> Generate Itinerary
+                </h2>
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-1.5">Schedule Instructions</label>
+                        <textarea id="plannerInput" rows="3" placeholder="e.g. Create a 1-day morning-to-evening packed schedule."
+                            class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 focus:bg-white focus:outline-none transition-all duration-200 placeholder-slate-400 text-sm resize-none"></textarea>
+                    </div>
+                    <button id="planBtn"
+                        class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-semibold py-3 px-4 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md cursor-pointer text-sm tracking-wide">
+                        Build Active Schedule
+                    </button>
+                </div>
+            </div>
+
+            <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 transition-all duration-300 hover:shadow-md">
+                <h2 class="text-[11px] font-bold uppercase tracking-widest text-slate-400 mb-3.5">Previously Explored Cities</h2>
+                <div id="historyContainer" class="flex flex-wrap gap-2 text-xs">
+                    <span class="text-slate-400 italic">Loading history...</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-6">
+            
+            <div id="loader" class="hidden flex-col items-center justify-center p-16 bg-white rounded-2xl shadow-sm border border-slate-200/60">
+                <div class="relative w-14 h-14 mb-4">
+                    <div class="absolute inset-0 rounded-full border-4 border-slate-100"></div>
+                    <div class="absolute inset-0 rounded-full border-4 border-indigo-600 border-t-transparent animate-spin"></div>
+                </div>
+                <p class="text-slate-600 font-semibold tracking-wide text-sm">Consulting Gemini & building Knowledge Graphs...</p>
+                <p class="text-xs text-slate-400 mt-1">Sifting nodes inside your active ArangoDB cluster matrix</p>
+            </div>
+
+            <div id="placesResult" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 transition-all duration-300">
+                <div class="flex justify-between items-center mb-5 border-b pb-3 border-slate-100">
+                    <h2 class="text-lg font-bold text-slate-900 tracking-wide">Recommended Attractions</h2>
+                    <span class="text-xs text-slate-400 font-medium">Select spots to sync with itinerary matrix</span>
+                </div>
+                <div id="placesGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    </div>
+            </div>
+
+            <div id="itineraryResult" class="hidden bg-white p-6 rounded-2xl shadow-sm border border-slate-200/60 transition-all duration-300">
+                <h2 class="text-lg font-bold text-slate-900 tracking-wide mb-6 border-b pb-3 border-slate-100 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-emerald-500 rounded-full"></span> Your Smart Itinerary
+                </h2>
+                <div id="timeline" class="space-y-5 relative before:absolute before:inset-0 before:right-auto before:left-3.5 before:w-0.5 before:bg-slate-100 pl-2">
+                    </div>
+            </div>
+
+        </div>
+    </main>
+
+    <script>
+        const API_BASE = window.location.origin + "/api";
+        
+        // Element caching hooks
+        const searchForm = document.getElementById('searchForm');
+        const searchBtn = document.getElementById('searchBtn');
+        const placesResult = document.getElementById('placesResult');
+        const placesGrid = document.getElementById('placesGrid');
+        const plannerPanel = document.getElementById('plannerPanel');
+        const planBtn = document.getElementById('planBtn');
+        const itineraryResult = document.getElementById('itineraryResult');
+        const timeline = document.getElementById('timeline');
+        const loader = document.getElementById('loader');
+        const historyContainer = document.getElementById('historyContainer');
+
+        let globalFetchedPlaces = [];
+
+        // Dynamic local history visualization loader 
+        async function fetchHistory() {
+            try {
+                const res = await fetch(`${API_BASE}/places`);
+                if (!res.ok) return;
+                const cities = await res.json();
+                historyContainer.innerHTML = '';
+                if(cities.length === 0) {
+                    historyContainer.innerHTML = '<span class="text-slate-400 italic">No historical searches yet.</span>';
+                    return;
+                }
+                cities.forEach(city => {
+                    const badge = document.createElement('span');
+                    badge.className = "bg-slate-50 text-slate-600 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-100 transition cursor-default capitalize font-medium tracking-wide";
+                    badge.textContent = city;
+                    historyContainer.appendChild(badge);
+                });
+            } catch (err) {
+                console.error("Error loading history backend endpoints: ", err);
+            }
+        }
+
+        // Action Trigger 1: POST to fetch and display context graph filter nodes
+        searchForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            // UI Resets
+            loader.classList.remove('hidden');
+            placesResult.classList.add('hidden');
+            plannerPanel.classList.add('hidden');
+            itineraryResult.classList.add('hidden');
+            searchBtn.disabled = true;
+
+            const payload = {
+                destination: document.getElementById('destination').value,
+                description: document.getElementById('description').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/top-places`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                // Validate server HTTP response code status before trying to parse JSON layout
+                if (!response.ok) {
+                    throw new Error(`Server returned status ${response.status}. Check your VS Code terminal logs for the Python crash trace.`);
+                }
+                
+                const data = await response.json();
+                globalFetchedPlaces = data.places || [];
+                
+                // Clear grid and render
+                placesGrid.innerHTML = '';
+                globalFetchedPlaces.forEach((item, index) => {
+                    const card = document.createElement('label');
+                    const isAiSelected = item.selected;
+                    card.className = `flex items-start gap-3 p-4 border rounded-xl cursor-pointer transition duration-200 group relative ${isAiSelected ? 'border-blue-200 bg-blue-50/20 hover:bg-blue-50/40' : 'border-slate-200 hover:bg-slate-50'}`;
+                    
+                    card.innerHTML = `
+                        <input type="checkbox" data-index="${index}" ${isAiSelected ? 'checked' : ''} class="mt-1 h-4 w-4 text-blue-600 focus:ring-blue-500 rounded border-slate-300 cursor-pointer">
+                        <div class="space-y-0.5">
+                            <div class="font-bold text-slate-800 text-sm group-hover:text-blue-600 transition duration-150">${item.name}</div>
+                            <div class="text-xs text-slate-400 leading-normal">${item.formatted_address || 'Attraction site found via maps metadata.'}</div>
+                            ${isAiSelected ? '<span class="inline-block mt-2 text-[10px] bg-blue-100/80 text-blue-800 font-bold px-2 py-0.5 rounded-md tracking-wider uppercase">★ AI Match Context</span>' : ''}
+                        </div>
+                    `;
+                    placesGrid.appendChild(card);
+                });
+
+                placesResult.classList.remove('hidden');
+                plannerPanel.classList.remove('hidden');
+                fetchHistory(); // Refresh lower history listing dynamically
+                
+            } catch (error) {
+                alert("Transmission Error:\n" + error.message);
+            } finally {
+                loader.classList.add('hidden');
+                searchBtn.disabled = false;
+            }
+        });
+
+        // Action Trigger 2: POST compile array strings to dynamic markup schedule 
+        planBtn.addEventListener('click', async () => {
+            const checkedBoxes = document.querySelectorAll('#placesGrid input[type="checkbox"]:checked');
+            const selectedPlaceNames = Array.from(checkedBoxes).map(cb => {
+                const idx = cb.getAttribute('data-index');
+                return globalFetchedPlaces[idx].name;
+            });
+
+            if(selectedPlaceNames.length === 0) {
+                alert("Please check at least one box from the map recommendations to design an active sequence.");
+                return;
+            }
+
+            loader.classList.remove('hidden');
+            itineraryResult.classList.add('hidden');
+            planBtn.disabled = true;
+
+            const payload = {
+                selectedPlaces: selectedPlaceNames.join(', '),
+                userInput: document.getElementById('plannerInput').value || "Build an optimized route path timeline for the checked nodes list."
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/event-planner`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`Server returned status ${response.status}. Unable to compile itinerary.`);
+                }
+                
+                const schedule = await response.json();
+                
+                timeline.innerHTML = '';
+                schedule.forEach(event => {
+                    const block = document.createElement('div');
+                    block.className = "flex gap-4 p-4.5 bg-slate-50 border border-slate-200/80 rounded-xl relative hover:border-slate-300 transition duration-150 shadow-2xs";
+                    block.innerHTML = `
+                        <div class="absolute w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white -left-[29px] top-6 z-10 shadow-xs"></div>
+                        <div class="text-xs font-extrabold text-emerald-700 bg-emerald-50 border border-emerald-200/50 px-2.5 py-1 rounded-lg h-fit text-center tracking-wide whitespace-nowrap">${event.timing || 'TBD'}</div>
+                        <div class="space-y-1.5 flex-1">
+                            <h4 class="font-extrabold text-slate-900 text-sm md:text-base tracking-wide">${event.name}</h4>
+                            <p class="text-xs md:text-sm text-slate-500 leading-relaxed">${event.details || event.description || ''}</p>
+                            <div class="flex flex-wrap gap-x-4 gap-y-1.5 text-xs font-semibold text-slate-400 pt-1.5 border-t border-slate-200/40">
+                                <span class="flex items-center gap-1">🏃 <b class="text-slate-500">Activity:</b> ${event["Famous Activity"] || 'Exploration'}</span>
+                                <span class="flex items-center gap-1">⏱️ <b class="text-slate-500">Duration:</b> ${event.total_duration || 'Flex'}</span>
+                                <span class="flex items-center gap-1">🚗 <b class="text-slate-500">Transit:</b> ${event.recommended_transport || 'Walk/Drive'}</span>
+                            </div>
+                            ${event.additional_notes ? `<p class="text-xs text-amber-800 font-medium italic bg-amber-50/50 border border-amber-200/30 p-2 rounded-lg mt-2.5">💡 Note: ${event.additional_notes}</p>` : ''}
+                        </div>
+                    `;
+                    timeline.appendChild(block);
+                });
+
+                itineraryResult.classList.remove('hidden');
+                itineraryResult.scrollIntoView({ behavior: 'smooth' });
+
+            } catch (error) {
+                alert("Error building travel matrix timeline layout elements: " + error.message);
+            } finally {
+                loader.classList.add('hidden');
+                planBtn.disabled = false;
+            }
+        });
+
+        // Initialize historical panel items tracking on boot
+        fetchHistory();
+    </script>
+</body>
+</html>
